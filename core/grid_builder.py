@@ -1,4 +1,4 @@
-def build_grid_graph(n, dangerous_cells=None, forbidden_cells=None):
+def build_grid_graph(n, dangerous_cells=None, forbidden_cells=None, diagonal=False):
     """
     Build a grid of size n x n and return:
         nodes: list of (i,j)
@@ -30,6 +30,11 @@ def build_grid_graph(n, dangerous_cells=None, forbidden_cells=None):
         (1, 0),   # down
         (-1, 0),  # up
     ]
+    if diagonal:
+        directions += [
+            (1, 1), (1, -1),
+            (-1, 1), (-1, -1)
+        ]
 
     # 3) Build arcs with distance and risk
     for i in range(n):

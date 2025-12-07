@@ -12,9 +12,10 @@ class GridView(QGraphicsView):
     MODE_FORBIDDEN = 3
     MODE_DANGEROUS = 4
 
-    def __init__(self, n=10):
+    def __init__(self, n=10,diagonal=False):
         super().__init__()
         self.n = n
+        self.diagonal=diagonal
         self.mode = GridView.MODE_NORMAL
 
         self.start = None

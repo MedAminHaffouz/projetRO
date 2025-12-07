@@ -10,10 +10,15 @@ from core.solver import solve_shortest_path_with_risk
 
 
 class MainWindow(QWidget):
-    def __init__(self):
+    def __init__(self, diagonal=False):
         super().__init__()
+        self.diagonal = diagonal
 
-        self.setWindowTitle("Shortest Path with Risk - RO Project")
+        if self.diagonal:
+            self.setWindowTitle("Minimisation de distance dans une grille (avec diagonales)")
+        else:
+            self.setWindowTitle("Minimisation de distance dans une grille (sans diagonales)")
+
         self.setFixedSize(1100, 700)
 
         self.grid = None  # sera rempli après création de la grille
@@ -35,7 +40,11 @@ class MainWindow(QWidget):
         layout.addLayout(control_panel, stretch=1)
 
         # Titre
-        title = QLabel("<h2>Contrôle</h2>")
+        if self.diagonal:
+            title = QLabel("<h2>Contrôle (avec diagonales)</h2>")
+        else:
+            title = QLabel("<h2>Contrôle (sans diagonales)</h2>")
+
         control_panel.addWidget(title)
 
         # --- Taille de la grille ---
@@ -96,6 +105,11 @@ class MainWindow(QWidget):
         self.result_label.setAlignment(Qt.AlignTop)
         control_panel.addWidget(self.result_label)
 
+        btn_return = QPushButton("Retour au Menu")
+        btn_return.clicked.connect(self.return_to_menu)
+        control_panel.addWidget(btn_return)
+
+
         control_panel.addStretch()
 
     # ===============================================================
@@ -104,7 +118,7 @@ class MainWindow(QWidget):
     def rebuild_grid(self):
         n = self.n_box.value()
         self.grid.setParent(None)
-        self.grid = GridView(n=n)
+        self.grid = GridView(n=n, diagonal=self.diagonal)
         self.layout().insertWidget(0, self.grid, stretch=3)
         self.result_label.setText("")
 
@@ -124,8 +138,10 @@ class MainWindow(QWidget):
         nodes, arcs, dist, risk = build_grid_graph(
             n,
             dangerous_cells=self.grid.dangerous,
-            forbidden_cells=self.grid.forbidden
+            forbidden_cells=self.grid.forbidden,
+            diagonal=self.diagonal
         )
+
 
         # Résoudre
         status, total_dist, total_risk, path_arcs = solve_shortest_path_with_risk(
@@ -155,3 +171,8 @@ class MainWindow(QWidget):
             self.result_label.setText(
                 "<font color='red'>Aucune solution trouvée (Infeasible).</font>"
             )
+    def return_to_menu(self):
+        from ui.menu_window import MenuWindow
+        self.menu = MenuWindow()
+        self.menu.show()
+        self.close()
